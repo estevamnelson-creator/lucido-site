@@ -43,7 +43,19 @@ Efeito esperado: a maioria dos checks sóbrios termina em 2 testes (~70 s); um c
 alterado também. Só a zona cinzenta faz 3–6 testes. Os limiares 0,45/2,3 são provisórios: com
 sessões rotuladas (diário "bebi" + bafômetro) eles viram curvas ROC e são recalibrados.
 
+## Baseline deslizante com correção de prática (27/08) — `SlidingBaseline`
+- Sessões elegíveis: calibração ou veredito verde, **rotuladas sóbrias** (sem registro de bebida
+  nas 12 h anteriores). Por métrica, só sessões em que aquele teste foi feito (parada antecipada).
+- Janela: **últimas 15** elegíveis, preferindo o mesmo período do dia (corte 17h) com ≥3.
+- **Curva de prática** por métrica: y = a + b·ln(k), k = nº da sessão entre TODAS (a prática
+  acontece em toda sessão). Ajustada com ≥8 pontos; abaixo disso, mediana/MAD como antes.
+- z = (valor − esperado na sessão atual) / MAD dos resíduos (com o mesmo piso da versão fixa).
+  Assim, "parar de melhorar" aparece como resíduo positivo — o baseline fixo diria "melhor que a
+  calibração" (teste `testPracticeCorrectionMakesRegressionVisible`).
+- Gate: continua exigindo 5 calibrações para existir baseline. Referências: Chelune (RCI com efeito
+  de prática), Duff 2012, Bartels 2010, Hinton-Bayre.
+
 ## Riscos conhecidos (abertos)
-Efeito de prática (d 0,4–1,2; baseline deslizante + RCI-PE pendente); confiabilidade de ocasião
+Efeito de prática — MITIGADO pelo baseline deslizante + curva de prática (validar com dados); confiabilidade de ocasião
 0,41–0,53 (média de 2 blocos no amarelo pendente); tolerância aprendida (Vogel-Sprott; reteste
 surpresa pendente); zona 0,04–0,05% indetectável; bebedor crônico com baseline rebaixado.
